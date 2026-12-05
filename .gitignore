@@ -62,3 +62,6 @@ backups/
 # Android signing credentials
 *.keystore
 credentials.json
+
+# Build logs
+build-log.txt

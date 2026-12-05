@@ -103,10 +103,13 @@ export default function TasksScreen() {
         if (!line || !TASK_PATTERN.test(line)) return;
 
         lines[task.lineIndex] = line.replace(
-          TASK_PATTERN,
-          (_match, before, checked, after) =>
-            `${before}${checked.toLowerCase() === 'x' ? ' ' : 'x'}${after}`
-        );
+  TASK_PATTERN,
+  (match, checked: string) =>
+    match.replace(
+      `[${checked}]`,
+      `[${checked.toLowerCase() === 'x' ? ' ' : 'x'}]`
+    )
+);
 
         updateNote(note.id, note.title, lines.join('\n'));
       } else {
@@ -119,10 +122,13 @@ export default function TasksScreen() {
         if (!line || !TASK_PATTERN.test(line)) return;
 
         lines[task.lineIndex] = line.replace(
-          TASK_PATTERN,
-          (_match, before, checked, after) =>
-            `${before}${checked.toLowerCase() === 'x' ? ' ' : 'x'}${after}`
-        );
+  TASK_PATTERN,
+  (match, checked: string) =>
+    match.replace(
+      `[${checked}]`,
+      `[${checked.toLowerCase() === 'x' ? ' ' : 'x'}]`
+    )
+);
 
         updateList(list.id, list.title, lines.join('\n'));
       }

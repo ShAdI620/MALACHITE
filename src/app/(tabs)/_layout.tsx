@@ -68,9 +68,9 @@ export default function TabLayout() {
               },
             }}
           >
-            <Tabs.Screen name="index" options={{ title: 'Главная', tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={color} /> }} />
-            <Tabs.Screen name="notes" options={{ title: 'Заметки', tabBarIcon: ({ color, size }) => <Ionicons name="document-text-outline" size={size} color={color} /> }} />
-            <Tabs.Screen name="tasks" options={{ title: 'Задачи', tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" size={size} color={color} /> }} />
+            <Tabs.Screen name="index" options={{ title: 'Главная', tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={typeof color === 'string' ? color : '#808080'} /> }} />
+            <Tabs.Screen name="notes" options={{ title: 'Заметки', tabBarIcon: ({ color, size }) => <Ionicons name="document-text-outline" size={size} color={typeof color === 'string' ? color : '#808080'} /> }} />
+            <Tabs.Screen name="tasks" options={{ title: 'Задачи', tabBarIcon: ({ color, size }) => <Ionicons name="checkbox-outline" size={size} color={typeof color === 'string' ? color : '#808080'} /> }} />
           </Tabs>
         </View>
       </GestureDetector>
