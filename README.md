@@ -1,56 +1,205 @@
-# Welcome to your Expo app 👋
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+# MALACHITE
 
-## Get started
+**MALACHITE** — минималистичное приложение для заметок и задач с поддержкой Markdown.
 
-1. Install dependencies
+Проект создаётся с упором на простоту, локальное хранение данных и удобную организацию информации. Никаких обязательных аккаунтов, облачной синхронизации и лишних функций — только заметки, списки и задачи.
 
-   ```bash
-   npm install
-   ```
+> Проект находится в активной разработке. Функциональность и интерфейс постепенно расширяются.
 
-2. Start the app
+---
 
-   ```bash
-   npx expo start
-   ```
+## Содержание
 
-In the output, you'll find options to open the app in a
+- [Возможности](#возможности)
+- [Технологии](#технологии)
+- [Структура проекта](#структура-проекта)
+- [Установка и запуск](#установка-и-запуск)
+- [Хранение данных](#хранение-данных)
+- [Планы развития](#планы-развития)
+- [Разработка](#разработка)
+- [Автор](#автор)
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+---
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Возможности
 
-## Get a fresh project
+### Заметки
 
-When you're ready, run:
+- Создание, редактирование и удаление заметок.
+- Организация заметок с помощью папок.
+- Поддержка вложенных папок.
+- Хранение содержимого в формате Markdown.
+- Предварительный просмотр Markdown-разметки.
+- Заголовки, списки, выделение текста, цитаты и блоки кода.
+- Интерактивные чекбоксы непосредственно в заметках.
 
-```bash
-npm run reset-project
+### Задачи
+
+- Отдельные списки задач.
+- Поддержка Markdown-чекбоксов.
+- Сбор задач из заметок в общем разделе.
+- Изменение состояния задач.
+
+### Интерфейс
+
+- Минималистичный дизайн.
+- Боковая панель навигации.
+- Светлая и тёмная цветовые схемы.
+- Интерфейс, ориентированный на мобильные устройства.
+
+### Хранение
+
+- Локальная база данных SQLite.
+- Работа без обязательного подключения к интернету.
+- Отсутствие облачной синхронизации.
+
+---
+
+## Технологии
+
+Проект построен на следующих технологиях:
+
+| Технология | Назначение |
+|---|---|
+| React Native | Разработка мобильного интерфейса |
+| Expo | Среда разработки и сборки приложения |
+| TypeScript | Типизация JavaScript |
+| Expo Router | Навигация |
+| expo-sqlite | Локальная база данных |
+| React Native Markdown Display | Отображение Markdown |
+| React Native Gesture Handler | Обработка жестов |
+| Ionicons | Иконки |
+
+---
+
+## Структура проекта
+
+Основная часть исходного кода находится в директории `src`.
+
+```text
+MALACHITE/
+├── src/
+│   ├── app/
+│   │   ├── (tabs)/
+│   │   │   ├── _layout.tsx
+│   │   │   ├── index.tsx
+│   │   │   ├── notes.tsx
+│   │   │   └── tasks.tsx
+│   │   ├── _layout.tsx
+│   │   ├── note-editor.tsx
+│   │   └── list-editor.tsx
+│   │
+│   ├── components/
+│   │   └── layout/
+│   │       └── sidebar.tsx
+│   │
+│   ├── database/
+│   │   ├── database.ts
+│   │   ├── schema.ts
+│   │   ├── folders.ts
+│   │   ├── notes.ts
+│   │   └── lists.ts
+│   │
+│   └── theme/
+│       └── colors.ts
+│
+├── assets/
+├── app.json
+├── eas.json
+├── package.json
+└── tsconfig.json
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+### Основные директории
 
-### Other setup steps
+- `src/app` — экраны приложения и навигация.
+- `src/components` — переиспользуемые компоненты интерфейса.
+- `src/database` — работа с SQLite и операции с данными.
+- `src/theme` — цветовые схемы и оформление.
+- `assets` — изображения, иконки и другие ресурсы.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+---
 
-## Learn more
+### Клонирование репозитория
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+git clone https://github.com/ShAdI620/MALACHITE.git
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Установка зависимостей
 
-## Join the community
+```bash
+npm install
+```
 
-Join our community of developers creating universal apps.
+### Запуск
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```bash
+npx expo start
+```
+
+Для запуска на Android-эмуляторе нажмите `A` в терминале Expo.
+
+Для Windows PowerShell, если выполнение `npm.ps1` заблокировано политикой системы, можно использовать команды:
+
+```powershell
+npm.cmd install
+npx.cmd expo start
+```
+
+---
+
+## Хранение данных
+
+MALACHITE использует SQLite для локального хранения информации.
+
+Основные сущности базы данных:
+
+- **Folders** — папки для организации заметок.
+- **Notes** — заметки с Markdown-содержимым.
+- **Lists** — отдельные списки задач.
+
+Данные хранятся непосредственно на устройстве пользователя.
+
+Приложение не требует регистрации и не использует обязательную облачную инфраструктуру.
+
+---
+
+## Планы развития
+
+MALACHITE продолжает развиваться. Среди запланированных направлений:
+
+- [ ] Полноценный Markdown-редактор.
+- [ ] Импорт и экспорт файлов `.md`.
+- [ ] Ссылки между заметками.
+- [ ] Закрепление важных заметок.
+- [ ] Отображение даты создания и изменения.
+- [ ] Дальнейшее развитие раздела задач.
+- [ ] Улучшение интерфейса и пользовательского опыта.
+
+Список будет обновляться по мере развития проекта.
+
+---
+
+## Разработка
+
+MALACHITE — самостоятельный проект, который разрабатывается постепенно.
+
+Основные принципы разработки:
+
+- Локальное хранение данных.
+- Минимализм интерфейса.
+- Отсутствие ненужных зависимостей.
+- Простая и понятная архитектура.
+- Использование открытых форматов данных.
+
+---
+
+## Автор
+
+**ShAdI620**
+
+GitHub: [@ShAdI620](https://github.com/ShAdI620)
+
+Репозиторий: [github.com/ShAdI620/MALACHITE](https://github.com/ShAdI620/MALACHITE)

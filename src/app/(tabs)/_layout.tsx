@@ -7,25 +7,51 @@ import {
   GestureDetector,
   GestureHandlerRootView,
 } from 'react-native-gesture-handler';
-import { runOnJS } from 'react-native-reanimated';
+import {
+  runOnJS,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
-import Sidebar from '@/components/layout/sidebar';
+import Sidebar, {
+  ANIMATION_DURATION,
+  PANEL_WIDTH,
+} from '@/components/layout/sidebar';
 import { Colors } from '@/theme/colors';
 
 export default function TabLayout() {
   const colors = Colors.light;
-  const [sidebarVisible, setSidebarVisible] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const translateX = useSharedValue(-PANEL_WIDTH);
 
-  const openSidebar = () => setSidebarVisible(true);
+  const openSidebar = () => {
+    translateX.value = withTiming(0, { duration: ANIMATION_DURATION });
+    setSidebarOpen(true);
+  };
 
   const openGesture = Gesture.Pan()
-    .hitSlop({ left: 0, width: 150 }) // новая строка: только левые 90 px
+    .hitSlop({ left: 0, width: 90 })
     .activeOffsetX(10)
     .failOffsetY([-20, 20])
+    .onUpdate((event) => {
+      // панель идёт за пальцем
+      translateX.value = Math.min(
+        0,
+        Math.max(-PANEL_WIDTH, -PANEL_WIDTH + event.translationX)
+      );
+    })
     .onEnd((event) => {
-      if (event.translationX > 45) {
-        runOnJS(openSidebar)();
-      }
+      const shouldOpen =
+        event.velocityX > 600
+          ? true
+          : event.velocityX < -600
+          ? false
+          : translateX.value > -PANEL_WIDTH / 2;
+
+      translateX.value = withTiming(shouldOpen ? 0 : -PANEL_WIDTH, {
+        duration: ANIMATION_DURATION,
+      });
+      runOnJS(setSidebarOpen)(shouldOpen);
     });
 
   return (
@@ -76,8 +102,9 @@ export default function TabLayout() {
       </GestureDetector>
 
       <Sidebar
-        visible={sidebarVisible}
-        onClose={() => setSidebarVisible(false)}
+        translateX={translateX}
+        open={sidebarOpen}
+        onOpenChange={setSidebarOpen}
       />
     </GestureHandlerRootView>
   );
