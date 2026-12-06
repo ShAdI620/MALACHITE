@@ -6,6 +6,7 @@ import {
   type Folder,
   type FolderNode,
 } from '@/database/folders';
+import { getAllNotes, type Note } from '@/database/notes';
 import { Colors } from '@/theme/colors';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
@@ -93,13 +94,25 @@ function MenuItem({ title, icon, onPress }: MenuItemProps) {
 type FolderTreeItemProps = {
   folder: FolderNode;
   depth: number;
+  notesByFolder: Map<number, Note[]>;
   onMenu: (folder: Folder) => void;
+  onOpenNote: (note: Note) => void;
+  onNewNote: (folder: Folder) => void;
 };
 
-function FolderTreeItem({ folder, depth, onMenu }: FolderTreeItemProps) {
+function FolderTreeItem({
+  folder,
+  depth,
+  notesByFolder,
+  onMenu,
+  onOpenNote,
+  onNewNote,
+}: FolderTreeItemProps) {
   const colors = Colors.light;
   const [expanded, setExpanded] = useState(false);
-  const hasChildren = folder.children.length > 0;
+
+  const notes = notesByFolder.get(folder.id) ?? [];
+  const hasContent = folder.children.length > 0 || notes.length > 0;
 
   return (
     <>
@@ -108,7 +121,7 @@ function FolderTreeItem({ folder, depth, onMenu }: FolderTreeItemProps) {
           style={styles.folderMain}
           onPress={() => setExpanded(!expanded)}
         >
-          {hasChildren ? (
+          {hasContent ? (
             <Ionicons
               name={expanded ? 'chevron-down' : 'chevron-forward'}
               size={16}
@@ -127,6 +140,14 @@ function FolderTreeItem({ folder, depth, onMenu }: FolderTreeItemProps) {
         </Pressable>
 
         <Pressable
+  onPress={() => onNewNote(folder)}
+  hitSlop={10}
+  style={styles.folderMenuButton}
+>
+  <Ionicons name="add" size={21} color={colors.textSecondary} />
+</Pressable>
+
+        <Pressable
           onPress={() => onMenu(folder)}
           hitSlop={10}
           style={styles.folderMenuButton}
@@ -139,15 +160,41 @@ function FolderTreeItem({ folder, depth, onMenu }: FolderTreeItemProps) {
         </Pressable>
       </View>
 
-      {expanded &&
-        folder.children.map((child) => (
-          <FolderTreeItem
-            key={child.id}
-            folder={child}
-            depth={depth + 1}
-            onMenu={onMenu}
-          />
-        ))}
+      {expanded && (
+        <>
+          {folder.children.map((child) => (
+            <FolderTreeItem
+              key={child.id}
+              folder={child}
+              depth={depth + 1}
+              notesByFolder={notesByFolder}
+              onMenu={onMenu}
+              onOpenNote={onOpenNote}
+              onNewNote={onNewNote} //под вопросом
+            />
+          ))}
+
+          {notes.map((note) => (
+            <Pressable
+              key={`note-${note.id}`}
+              style={[styles.noteRow, { paddingLeft: (depth + 1) * 18 }]}
+              onPress={() => onOpenNote(note)}
+            >
+              <Ionicons
+                name="document-text-outline"
+                size={17}
+                color={colors.textSecondary}
+              />
+              <Text
+                style={[styles.noteText, { color: colors.text }]}
+                numberOfLines={1}
+              >
+                {note.title}
+              </Text>
+            </Pressable>
+          ))}
+        </>
+      )}
     </>
   );
 }
@@ -160,6 +207,9 @@ export default function Sidebar({
   const colors = Colors.light;
   const router = useRouter();
   const navigating = useRef(false);
+  const [notesByFolder, setNotesByFolder] = useState<Map<number, Note[]>>(
+  new Map()
+);
 
   const [folders, setFolders] = useState<FolderNode[]>([]);
   const [parentFolderId, setParentFolderId] = useState<number | null>(null);
@@ -169,8 +219,17 @@ export default function Sidebar({
   const [menuFolder, setMenuFolder] = useState<Folder | null>(null);
 
   const refreshFolders = () => {
-    setFolders(getFolderTree());
-  };
+  setFolders(getFolderTree());
+
+  const map = new Map<number, Note[]>();
+  for (const note of getAllNotes()) {
+    if (note.folder_id === null) continue;
+    const list = map.get(note.folder_id) ?? [];
+    list.push(note);
+    map.set(note.folder_id, list);
+  }
+  setNotesByFolder(map);
+};
 
   // загрузка папок: при создании компонента и при каждом открытии
   useEffect(() => {
@@ -252,6 +311,28 @@ export default function Sidebar({
     closeSidebar();
     router.push(path as any);
   };
+
+  const openNote = (note: Note) => {
+  if (navigating.current) return;
+  navigating.current = true;
+
+  closeSidebar();
+  router.push({
+    pathname: '/note-editor',
+    params: { id: String(note.id) },
+  } as any);
+};
+
+const openNewNote = (folder: Folder) => {
+  if (navigating.current) return;
+  navigating.current = true;
+
+  closeSidebar();
+  router.push({
+    pathname: '/note-editor',
+    params: { folderId: String(folder.id) },
+  } as any);
+};
 
   // ---------- папки ----------
 
@@ -402,11 +483,14 @@ export default function Sidebar({
             ) : (
               folders.map((folder) => (
                 <FolderTreeItem
-                  key={folder.id}
-                  folder={folder}
-                  depth={0}
-                  onMenu={openFolderMenu}
-                />
+  key={folder.id}
+  folder={folder}
+  depth={0}
+  notesByFolder={notesByFolder}
+  onMenu={openFolderMenu}
+  onOpenNote={openNote}
+  onNewNote={openNewNote}
+/>
               ))
             )}
           </Animated.View>
@@ -625,4 +709,14 @@ const styles = StyleSheet.create({
   actionItem: {
     paddingVertical: 13,
   },
+  noteRow: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: 10,
+  paddingVertical: 8,
+},
+noteText: {
+  fontSize: 15,
+  flex: 1,
+},
 });
